@@ -1,5 +1,5 @@
 /*
-    ChibiOS - Copyright (C) 2006..2018 Giovanni Di Sirio
+    ChibiOS - Copyright (C) 2006-2026 Giovanni Di Sirio.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -231,7 +231,7 @@ void rtcConvertDateTimeToStructTm(const RTCDateTime *timespec,
   timp->tm_mon   = (int)timespec->month - 1;
   timp->tm_mday  = (int)timespec->day;
   timp->tm_isdst = (int)timespec->dstflag;
-  timp->tm_wday  = (int)timespec->dayofweek - 1;
+  timp->tm_wday  = (int)timespec->dayofweek % 7;
 
   sec = (int)timespec->millisecond / 1000;
   timp->tm_hour = sec / 3600;
@@ -270,7 +270,8 @@ void rtcConvertStructTmToDateTime(const struct tm *timp,
   timespec->year      = (uint32_t)timp->tm_year - (RTC_BASE_YEAR - 1900U);
   timespec->month     = (uint32_t)timp->tm_mon + 1U;
   timespec->day       = (uint32_t)timp->tm_mday;
-  timespec->dayofweek = (uint32_t)timp->tm_wday + 1U;
+  timespec->dayofweek = (((uint32_t)timp->tm_wday + 6U) % 7U) + 1U;
+
   if (-1 == timp->tm_isdst) {
     timespec->dstflag = 0U;  /* Set zero if dst is unknown.*/
   }
@@ -297,7 +298,7 @@ void rtcConvertStructTmToDateTime(const struct tm *timp,
  */
 uint32_t rtcConvertDateTimeToFAT(const RTCDateTime *timespec) {
   uint32_t fattime;
-  uint32_t sec, min, hour, day, month;
+  uint32_t sec, min, hour, day, month, year;
 
   sec   = timespec->millisecond / 1000U;
   hour  = sec / 3600U;
@@ -306,6 +307,7 @@ uint32_t rtcConvertDateTimeToFAT(const RTCDateTime *timespec) {
   sec  %= 60U;
   day   = timespec->day;
   month = timespec->month;
+  year  = timespec->year;
 
   /* Handle DST flag.*/
   if (1U == timespec->dstflag) {
@@ -316,6 +318,10 @@ uint32_t rtcConvertDateTimeToFAT(const RTCDateTime *timespec) {
       if (day > (uint32_t)month_len[month - 1U]) {
         day = 1U;
         month += 1U;
+        if (month > 12U) {
+          month = 1U;
+          year += 1U;
+        }
       }
     }
   }
@@ -325,7 +331,7 @@ uint32_t rtcConvertDateTimeToFAT(const RTCDateTime *timespec) {
   fattime |= hour  << 11U;
   fattime |= day   << 16U;
   fattime |= month << 21U;
-  fattime |= (uint32_t)timespec->year << 25U;
+  fattime |= year << 25U;
 
   return fattime;
 }

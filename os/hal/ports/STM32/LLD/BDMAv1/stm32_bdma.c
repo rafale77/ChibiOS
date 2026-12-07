@@ -1,5 +1,5 @@
 /*
-    ChibiOS - Copyright (C) 2006..2018 Giovanni Di Sirio
+    ChibiOS - Copyright (C) 2006-2026 Giovanni Di Sirio.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -408,8 +408,8 @@ void bdmaStreamFreeI(const stm32_bdma_stream_t *stp) {
   bdma.allocated_mask &= ~(1U << stp->selfindex);
 
   /* Clearing associated handler and parameter.*/
-  bdma.streams->func  = NULL;
-  bdma.streams->param = NULL;
+  bdma.streams[stp->selfindex].func  = NULL;
+  bdma.streams[stp->selfindex].param = NULL;
 
   /* Shutting down clocks that are no more required, if any.*/
   if ((bdma.allocated_mask & STM32_BDMA_STREAMS_MASK) == 0U) {

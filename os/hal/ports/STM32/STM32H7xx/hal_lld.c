@@ -1,5 +1,5 @@
 /*
-    ChibiOS - Copyright (C) 2006..2018 Giovanni Di Sirio
+    ChibiOS - Copyright (C) 2006-2026 Giovanni Di Sirio.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -38,7 +38,7 @@
 
 /**
  * @brief   CMSIS system core clock variable.
- * @note    It is declared in system_stm32f7xx.h.
+ * @note    It is declared in system_stm32h7xx.h.
  */
 uint32_t SystemCoreClock = STM32_CORE_CK;
 
@@ -117,9 +117,7 @@ static inline void init_pwr(void) {
   PWR->D3CR  = STM32_VOS;
 #endif
 #if defined(HAL_LLD_TYPE1_H)
-#if !defined(STM32_ENFORCE_H7_REV_XY)
   SYSCFG->PWRCR = STM32_ODEN;
-#endif
 #endif
 #if defined(HAL_LLD_TYPE3_H)
   while ((PWR->SRDCR & PWR_SRDCR_VOSRDY) == 0)
@@ -159,15 +157,19 @@ void hal_lld_init(void) {
      latest writes could be lost.*/
   __rccResetAHB1(~RCC_AHB1RSTR_DONOTTOUCH);
   __rccResetAHB2(~0);
-  __rccResetAHB3(~(RCC_AHB3RSTR_FMCRST   |
+  __rccResetAHB3(~(RCC_AHB3RSTR_FMCRST    |
 #if defined(STM32_QSPI_NO_RESET)
-                   RCC_AHB3RSTR_QSPIRST  |
+                   RCC_AHB3RSTR_QSPIRST   |
 #endif
 #if defined(STM32_OSPI1_NO_RESET)
-                   RCC_AHB3RSTR_OSPI1RST |
+                   RCC_AHB3RSTR_OSPI1RST  |
+                   RCC_AHB3RSTR_IOMNGRRST |
+                   RCC_AHB3RSTR_MDMARST   |
 #endif
 #if defined(STM32_OSPI2_NO_RESET)
-                   RCC_AHB3RSTR_OSPI2RST |
+                   RCC_AHB3RSTR_OSPI2RST  |
+                   RCC_AHB3RSTR_IOMNGRRST |
+                   RCC_AHB3RSTR_MDMARST   |
 #endif
                    0x80000000U));   /* Was RCC_AHB3RSTR_CPURST in Rev-V.*/
   __rccResetAHB4(~(RCC_APB4RSTR_SYSCFGRST | STM32_GPIO_EN_MASK));
@@ -229,13 +231,6 @@ void stm32_clock_init(void) {
   (void)rcc;
 #endif
 
-#if defined(STM32_ENFORCE_H7_REV_XY)
-  /* Fix for errata 2.2.15: Reading from AXI SRAM might lead to data
-     read corruption.
-     AXI->TARG7_FN_MOD.*/
-  *((volatile uint32_t *)(0x51000000 + 0x1108 + 0x7000)) = 0x00000001U;
-#endif
-
   /* SYSCFG clock enabled here because it is a multi-functional unit shared
      among multiple drivers.*/
   rccEnableAPB4(RCC_APB4ENR_SYSCFGEN, true);
@@ -262,9 +257,7 @@ void stm32_clock_init(void) {
   /* Registers cleared to reset values.*/
   RCC->CR      = RCC_CR_HSION;             /* CR Reset value.              */
   RCC->HSICFGR = 0x40000000U;              /* HSICFGR Reset value.         */
-#if !defined(STM32_ENFORCE_H7_REV_XY)
   RCC->CSICFGR = 0x20000000U;              /* CSICFGR Reset value.         */
-#endif
   RCC->CSR     = 0x00000000U;              /* CSR reset value.             */
   RCC->PLLCFGR = 0x01FF0000U;              /* PLLCFGR reset value.         */
 

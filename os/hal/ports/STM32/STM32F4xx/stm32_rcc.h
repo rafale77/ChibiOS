@@ -1,5 +1,5 @@
 /*
-    ChibiOS - Copyright (C) 2006..2018 Giovanni Di Sirio
+    ChibiOS - Copyright (C) 2006-2026 Giovanni Di Sirio.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -1487,7 +1487,7 @@
  *
  * @api
  */
-#define rccDisableUART9() rccDisableAPB2(RCC_APB2ENR_UART9EN, lp)
+#define rccDisableUART9() rccDisableAPB2(RCC_APB2ENR_UART9EN)
 
 /**
  * @brief   Resets the UART9 peripheral.
@@ -1512,7 +1512,7 @@
  *
  * @api
  */
-#define rccDisableUART10(lp) rccDisableAPB2(RCC_APB2ENR_UART10EN, lp)
+#define rccDisableUART10(lp) rccDisableAPB2(RCC_APB2ENR_UART10EN)
 
 /**
  * @brief   Resets the UART10 peripheral.

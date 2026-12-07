@@ -1,5 +1,5 @@
 /*
-    ChibiOS - Copyright (C) 2006..2018 Giovanni Di Sirio
+    ChibiOS - Copyright (C) 2006-2026 Giovanni Di Sirio.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -31,14 +31,6 @@
 /* Driver constants.                                                         */
 /*===========================================================================*/
 
-/**
- * @name    DAC trigger modes
- * @{
- */
-#define DAC_TRG_MASK                    7U
-#define DAC_TRG(n)                      (n)
-/** @} */
-
 /*===========================================================================*/
 /* Driver pre-compile time settings.                                         */
 /*===========================================================================*/
@@ -47,6 +39,7 @@
  * @name    Configuration options
  * @{
  */
+
 /**
  * @brief   Enables the DAC dual mode.
  * @note    In dual mode DAC second channels cannot be accessed individually.
@@ -270,6 +263,10 @@
 #define STM32_HAS_DAC4_CH2                  FALSE
 #endif
 
+#if !defined(STM32_DAC_HAS_MCR)
+#define STM32_DAC_HAS_MCR                   FALSE
+#endif
+
 #if STM32_DAC_USE_DAC1_CH1 && !STM32_HAS_DAC1_CH1
 #error "DAC1 CH1 not present in the selected device"
 #endif
@@ -487,7 +484,7 @@
 /**
  * @brief   Max DAC channels.
  */
-#if STM32_DAC_DUAL_MODE == FALSE
+#if STM32_DAC_DUAL_MODE == TRUE
 #define DAC_MAX_CHANNELS                    2
 #else
 #define DAC_MAX_CHANNELS                    1
@@ -571,10 +568,6 @@ typedef enum {
 #endif
 } dacdhrmode_t;
 
-/*===========================================================================*/
-/* Driver macros.                                                            */
-/*===========================================================================*/
-
 /**
  * @brief   Low level fields of the DAC driver structure.
  */
@@ -582,18 +575,33 @@ typedef enum {
   /* DAC channel parameters.*/                                              \
   const dacparams_t         *params;                                        \
   /* Associated DMA.*/                                                      \
-  const stm32_dma_stream_t  *dma
+  const stm32_dma_stream_t  *dma;
 
 /**
  * @brief   Low level fields of the DAC configuration structure.
+ * @note    In DUAL mode init, cr and mcr (if available) fields hold CH1
+ *          settings in their lower 16 bits and CH2 settings in the upper
+ *          16 bits.
  */
+#if STM32_DAC_HAS_MCR == TRUE
 #define dac_lld_config_fields                                               \
-  /* Initial output on DAC channels.*/                                      \
-  dacsample_t               init;                                           \
+  /* Initial output on DAC channel.*/                                       \
+  uint32_t                  init;                                           \
   /* DAC data holding register mode.*/                                      \
   dacdhrmode_t              datamode;                                       \
-  /* DAC control register lower 16 bits.*/                                  \
-  uint32_t                  cr
+  /* DAC control register.*/                                                \
+  uint32_t                  cr;                                             \
+  /* DAC mode control register.*/                                           \
+  uint32_t                  mcr;
+#else
+#define dac_lld_config_fields                                               \
+  /* Initial output on DAC channel.*/                                       \
+  uint32_t                  init;                                           \
+  /* DAC data holding register mode.*/                                      \
+  dacdhrmode_t              datamode;                                       \
+  /* DAC control register.*/                                                \
+  uint32_t                  cr;
+#endif /* STM32_DAC_HAS_MCR == TRUE */
 
 /**
  * @brief   Low level fields of the DAC group configuration structure.
@@ -602,7 +610,24 @@ typedef enum {
   /* DAC initialization data. This field contains the (not shifted) value   \
      to be put into the TSEL field of the DAC CR register during            \
      initialization. All other fields are handled internally.*/             \
-  uint32_t                  trigger
+  uint32_t                  trigger;
+
+/*===========================================================================*/
+/* Driver macros.                                                            */
+/*===========================================================================*/
+
+/**
+ * @name    DAC trigger modes
+ * @{
+ */
+#define DAC_TRG_MASK                    7U
+#define DAC_TRG(n)                      (n)
+/** @} */
+
+/**
+ * @brief   Shift of initialisation value for channel 2 in dual mode.
+ */
+#define DAC_VALUE_DUAL(n) ((n) << (sizeof(dacsample_t) * 8))
 
 /*===========================================================================*/
 /* External declarations.                                                    */

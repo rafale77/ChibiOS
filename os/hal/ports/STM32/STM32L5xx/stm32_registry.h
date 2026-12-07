@@ -1,5 +1,5 @@
 /*
-    ChibiOS - Copyright (C) 2006..2018 Giovanni Di Sirio
+    ChibiOS - Copyright (C) 2006-2026 Giovanni Di Sirio.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -34,9 +34,25 @@
  * @{
  */
 
+/* DBGMCU helpers.*/
+#define STM32_DBGMCU_TIM1_STOP()            DBGMCU->APB2FZR |= DBGMCU_APB2FZR_DBG_TIM1_STOP
+#define STM32_DBGMCU_TIM2_STOP()            DBGMCU->APB1FZR1 |= DBGMCU_APB1FZR1_DBG_TIM2_STOP
+#define STM32_DBGMCU_TIM3_STOP()            DBGMCU->APB1FZR1 |= DBGMCU_APB1FZR1_DBG_TIM3_STOP
+#define STM32_DBGMCU_TIM4_STOP()            DBGMCU->APB1FZR1 |= DBGMCU_APB1FZR1_DBG_TIM4_STOP
+#define STM32_DBGMCU_TIM5_STOP()            DBGMCU->APB1FZR1 |= DBGMCU_APB1FZR1_DBG_TIM5_STOP
+#define STM32_DBGMCU_TIM6_STOP()            DBGMCU->APB1FZR1 |= DBGMCU_APB1FZR1_DBG_TIM6_STOP
+#define STM32_DBGMCU_TIM7_STOP()            DBGMCU->APB1FZR1 |= DBGMCU_APB1FZR1_DBG_TIM7_STOP
+#define STM32_DBGMCU_TIM8_STOP()            DBGMCU->APB2FZR |= DBGMCU_APB2FZR_DBG_TIM8_STOP
+#define STM32_DBGMCU_TIM15_STOP()           DBGMCU->APB2FZR |= DBGMCU_APB2FZR_DBG_TIM15_STOP
+#define STM32_DBGMCU_TIM16_STOP()           DBGMCU->APB2FZR |= DBGMCU_APB2FZR_DBG_TIM16_STOP
+#define STM32_DBGMCU_TIM17_STOP()           DBGMCU->APB2FZR |= DBGMCU_APB2FZR_DBG_TIM17_STOP
+
 /*===========================================================================*/
 /* Common.                                                                   */
 /*===========================================================================*/
+
+/* DAC attributes.*/
+#define STM32_DAC_HAS_MCR                   TRUE
 
 /* RNG attributes.*/
 #define STM32_HAS_RNG1                      TRUE
@@ -62,17 +78,14 @@
   nvicEnableVector(STM32_RTC_ALARM_NUMBER, STM32_IRQ_EXTI18_PRIORITY);      \
 } while (false)
 
-#if defined(STM32L4S5xx) || defined(STM32L4S7xx) || defined(STM32L4S9xx) || \
-    defined(__DOXYGEN__)
+/* HASH attributes.*/
 #define STM32_HAS_HASH1                     TRUE
-#define STM32_HAS_CRYP1                     TRUE
-#else
-#define STM32_HAS_HASH1                     FALSE
+
+/* CRYP attributes.*/
 #define STM32_HAS_CRYP1                     FALSE
-#endif
 
 /*===========================================================================*/
-/* STM32L4yyxx+.                                                             */
+/* STM32L552xx.                                                              */
 /*===========================================================================*/
 
 #if defined(STM32L552xx) || defined(__DOXYGEN__)
@@ -109,6 +122,7 @@
 #define STM32_HAS_ADC2                      TRUE
 #define STM32_HAS_ADC3                      FALSE
 #define STM32_HAS_ADC4                      FALSE
+#define STM32_HAS_ADC5                      FALSE
 
 /* CAN attributes.*/
 #define STM32_HAS_FDCAN1                    TRUE
@@ -234,11 +248,11 @@
 
 #define STM32_HAS_TIM16                     TRUE
 #define STM32_TIM16_IS_32BITS               FALSE
-#define STM32_TIM16_CHANNELS                2
+#define STM32_TIM16_CHANNELS                1
 
 #define STM32_HAS_TIM17                     TRUE
 #define STM32_TIM17_IS_32BITS               FALSE
-#define STM32_TIM17_CHANNELS                2
+#define STM32_TIM17_CHANNELS                1
 
 #define STM32_HAS_TIM9                      FALSE
 #define STM32_HAS_TIM10                     FALSE
@@ -293,9 +307,7 @@
 /* DCMI attributes.*/
 #define STM32_HAS_DCMI                      TRUE
 
-#endif /* defined(STM32L4R5xx) || defined(STM32L4R7xx) ||
-          defined(STM32L4R9xx) || defined(STM32L4S5xx) ||
-          defined(STM32L4S7xx) || defined(STM32L4S9xx) */
+#endif /* defined(STM32L552xx) */
 
 /** @} */
 

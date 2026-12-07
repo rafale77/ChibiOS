@@ -1,5 +1,5 @@
 /*
-    ChibiOS - Copyright (C) 2006..2018 Giovanni Di Sirio
+    ChibiOS - Copyright (C) 2006-2026 Giovanni Di Sirio.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -256,6 +256,12 @@ void __init_ram_areas(void) {
     rap++;
   }
   while (rap < &ram_areas[CRT0_AREAS_NUMBER]);
+#if CORTEX_MODEL == 7
+  /* PM0253 - 4.8.7 Cache maintenance design hints and tips - required
+     for self-modifying code.*/
+  SCB_CleanDCache();
+  SCB_InvalidateICache();
+#endif
 #endif
 }
 

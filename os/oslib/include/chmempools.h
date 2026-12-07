@@ -1,6 +1,5 @@
 /*
-    ChibiOS - Copyright (C) 2006,2007,2008,2009,2010,2011,2012,2013,2014,
-              2015,2016,2017,2018,2019,2020,2021 Giovanni Di Sirio.
+    ChibiOS - Copyright (C) 2006-2026 Giovanni Di Sirio.
 
     This file is part of ChibiOS.
 
@@ -275,12 +274,15 @@ static inline cnt_t chGuardedPoolGetCounterI(guarded_memory_pool_t *gmp) {
 static inline void *chGuardedPoolAllocI(guarded_memory_pool_t *gmp) {
   void *p;
 
-  p = chPoolAllocI(&gmp->pool);
-  if (p != NULL) {
+  if (chSemGetCounterI(&gmp->sem) > (cnt_t)0) {
+
     chSemFastWaitI(&gmp->sem);
-    chDbgAssert(chSemGetCounterI(&gmp->sem) >= (cnt_t)0,
-                "semaphore out of sync");
+    p = chPoolAllocI(&gmp->pool);
   }
+  else {
+    p = NULL;
+  }
+
   return p;
 }
 

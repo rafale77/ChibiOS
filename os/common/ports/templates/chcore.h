@@ -1,6 +1,5 @@
 /*
-    ChibiOS - Copyright (C) 2006,2007,2008,2009,2010,2011,2012,2013,2014,
-              2015,2016,2017,2018,2019,2020,2021 Giovanni Di Sirio.
+    ChibiOS - Copyright (C) 2006-2026 Giovanni Di Sirio.
 
     This file is part of ChibiOS.
 
@@ -275,6 +274,23 @@ struct port_context {
 }
 #endif
 
+/**
+ * @brief   Returns a word representing a critical section status.
+ *
+ * @return              The critical section status.
+ */
+#define port_get_lock_status() 0U
+
+/**
+ * @brief   Determines if in a critical section.
+ *
+ * @param[in] sts       status word returned by @p port_get_lock_status()
+ * @return              The current status.
+ * @retval false        if running outside a critical section.
+ * @retval true         if running within a critical section.
+ */
+#define port_is_locked(sts) ((sts) != 0U)
+
 /*===========================================================================*/
 /* External declarations.                                                    */
 /*===========================================================================*/
@@ -301,32 +317,6 @@ extern "C" {
 /* The following code is not processed when the file is included from an
    asm module.*/
 #if !defined(_FROM_ASM_)
-
-/**
- * @brief   Returns a word encoding the current interrupts status.
- *
- * @return              The interrupts status.
- */
-static inline syssts_t port_get_irq_status(void) {
-
-  return 0;
-}
-
-/**
- * @brief   Checks the interrupt status.
- *
- * @param[in] sts       the interrupt status word
- *
- * @return              The interrupt status.
- * @retval false        the word specified a disabled interrupts status.
- * @retval true         the word specified an enabled interrupts status.
- */
-static inline bool port_irq_enabled(syssts_t sts) {
-
-  (void)sts;
-
-  return false;
-}
 
 /**
  * @brief   Determines the current execution context.
